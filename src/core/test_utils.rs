@@ -1,5 +1,5 @@
 use std::fs::read_to_string;
-use std::ops::Range;
+use std::ops::{Range, RangeInclusive};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -60,7 +60,6 @@ pub(crate) fn check_value_in_range(vector: &[f64], range: &Range<f64>) -> Vec<f6
 ///
 /// returns: `(Vec<f64>, Range<f64>, String)` The values outside the range, the breached range
 /// bounds and the name of the breached range.
-
 pub(crate) fn check_exact_value(
     vector: &[f64],
     strict_range: &Range<f64>,
@@ -77,6 +76,34 @@ pub(crate) fn check_exact_value(
     } else {
         let v_loose_outside = check_value_in_range(&v_outside, loose_range);
         (v_loose_outside, loose_range.clone(), "loose".to_string())
+    }
+}
+
+/// Check that the variables `x{i}` in `vars` are at their `optimum` value: at most
+/// `max_outside` values of each variable can be outside `optimum ± strict_tol`,
+/// but they must all be within `optimum ± loose_tol`.
+pub(crate) fn assert_optimal_variables(
+    individuals: &[Individual],
+    vars: RangeInclusive<usize>,
+    optimum: f64,
+    (strict_tol, loose_tol): (f64, f64),
+    max_outside: usize,
+) {
+    let strict_range = optimum - strict_tol..optimum + strict_tol;
+    let loose_range = optimum - loose_tol..optimum + loose_tol;
+    for xi in vars {
+        let name = format!("x{xi}");
+        let values: Vec<f64> = individuals
+            .iter()
+            .map(|i| i.get_real_value(&name).unwrap())
+            .collect();
+        let (outside, range, b_type) =
+            check_exact_value(&values, &strict_range, &loose_range, max_outside);
+        assert!(
+            outside.is_empty(),
+            "Found {} {name} solutions ({outside:?}) outside the {b_type} bounds {range:?}",
+            outside.len()
+        );
     }
 }
 

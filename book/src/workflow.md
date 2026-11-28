@@ -7,7 +7,7 @@ Every optimisation follows the same steps, whichever algorithm you use:
 2. Pick an algorithm: `NSGA2` for 2 or 3 objectives, `NSGA3` or `AdaptiveNSGA3` for many
    objectives, `EpsNSGA2` when you want a front with a user-defined resolution and no population
    size to tune. See [Algorithms](algorithms/index.md).
-3. Configure the algorithm arguments (`NSGA2Arg`, `NSGA3Arg`, `EpsNSGA2Arg`): population
+3. Configure the algorithm arguments (`NSGA2Arg`, `NSGA3Arg`, `EpsNSGA2Arg`, `RNSGA2Arg`): population
    size, [stopping condition](stopping_conditions.md), [operators](operators.md),
    [threads and seed](parallelism.md), [history export](export_resume.md).
 4. Run it with `algo.run()?`.

@@ -13,7 +13,7 @@ use std::time::Instant;
 use std::{fmt, fs};
 
 #[cfg(feature = "python")]
-use crate::algorithms::{NSGA2Arg, NSGA3Arg};
+use crate::algorithms::{NSGA2Arg, NSGA3Arg, RNSGA2Arg};
 use crate::utils::{elapsed, elapsed_as_string};
 #[cfg(feature = "python")]
 use pyo3::exceptions::PyValueError;
@@ -118,7 +118,7 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
         use gnuplot::AxesCommon;
         use gnuplot::{
             Figure,
-            PlotOption::{Color, PointSymbol},
+            PlotOption::{Caption, Color, PointSymbol},
         };
 
         let fig_size = fig_size.unwrap_or([800, 500]);
@@ -135,6 +135,7 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
 
         if obj_count >= 2 && obj_count <= 3 {
             // the serialised values are in the user's sign (not negated for maximised objectives)
+
             let column = |name: &String| -> Result<Vec<f64>, OError> {
                 self.individuals
                     .iter()
@@ -150,9 +151,28 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
             let obj1 = column(obj1_name)?;
             let obj2 = column(obj2_name)?;
 
+            // the R-NSGA2 reference points, in the user's sign like the objectives
+            let ref_points: Vec<Vec<f64>> = if self.algorithm == "RNSGA2" {
+                serde_json::to_value(&self.options)
+                    .ok()
+                    .and_then(|o| serde_json::from_value(o["reference_points"].clone()).ok())
+                    .unwrap_or_default()
+            } else {
+                vec![]
+            };
+            let ref_coord = |k: usize| ref_points.iter().map(move |p| p[k]);
+            let ref_style = [
+                Caption("Reference points"),
+                PointSymbol('D'),
+                Color("red".into()),
+            ];
+
             if obj_count == 2 {
-                fg.axes2d()
-                    .points(obj1, obj2, &point_style)
+                let ax = fg.axes2d();
+                if !ref_points.is_empty() {
+                    ax.points(ref_coord(0), ref_coord(1), &ref_style);
+                }
+                ax.points(obj1, obj2, &point_style)
                     .set_x_label(obj1_name, &[])
                     .set_y_label(obj2_name, &[])
                     .set_x_grid(true)
@@ -161,8 +181,11 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
             } else {
                 let obj3_name = &obj_names[2];
                 let obj3 = column(obj3_name)?;
-                fg.axes3d()
-                    .points(obj1, obj2, obj3, &point_style)
+                let ax = fg.axes3d();
+                if !ref_points.is_empty() {
+                    ax.points(ref_coord(0), ref_coord(1), ref_coord(2), &ref_style);
+                }
+                ax.points(obj1, obj2, obj3, &point_style)
                     .set_x_label(obj1_name, &[])
                     .set_y_label(obj2_name, &[])
                     .set_z_label(obj3_name, &[])
@@ -1121,6 +1144,7 @@ pub enum PyAlgorithm {
     nsga2 { options: NSGA2Arg },
     nsga3 { options: NSGA3Arg },
     adaptive_nsga3 { options: NSGA3Arg },
+    r_nsga2 { options: RNSGA2Arg },
 }
 
 #[cfg(feature = "python")]
@@ -1136,6 +1160,9 @@ impl PyAlgorithm {
             }
             PyAlgorithm::adaptive_nsga3 { options } => {
                 format!("AdaptiveNSGA3(options={:?})", options.__repr__()?)
+            }
+            PyAlgorithm::r_nsga2 { options } => {
+                format!("RNSGA2(options={:?})", options.__repr__()?)
             }
         };
         Ok(value)

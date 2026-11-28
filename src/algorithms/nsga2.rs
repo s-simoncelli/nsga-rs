@@ -744,32 +744,44 @@ mod test_problems {
     use nsga_rs_macros::test_with_retries;
     use std::sync::Arc;
 
-    use crate::algorithms::{Algorithm, NSGA2Arg, NumThreads, StoppingCondition, NSGA2};
+    use crate::algorithms::{
+        Algorithm, AlgorithmExport, NSGA2Arg, NumThreads, StoppingCondition, NSGA2,
+    };
     use crate::core::builtin_problems::{
         SCHProblem, ZTD1Problem, ZTD2Problem, ZTD3Problem, ZTD4Problem,
     };
-    use crate::core::test_utils::{check_exact_value, check_value_in_range};
+    use crate::core::test_utils::{assert_optimal_variables, check_value_in_range};
+    use crate::core::Problem;
 
     const BOUND_TOL: f64 = 1.0 / 1000.0;
     const LOOSE_BOUND_TOL: f64 = 0.1;
 
-    #[test_with_retries(10)]
-    /// Test problem 1 from Deb et al. (2002). Optional solution x in [0; 2]
-    fn test_sch_problem() {
-        let problem = SCHProblem::create().unwrap();
+    /// Run NSGA2 with the paper's settings and return the results.
+    fn run(
+        problem: Problem,
+        number_of_individuals: usize,
+        generations: u32,
+        seed: u64,
+    ) -> AlgorithmExport {
         let args = NSGA2Arg {
-            number_of_individuals: 10,
-            stopping_condition: StoppingCondition::MaxGeneration(1000),
+            number_of_individuals,
+            stopping_condition: StoppingCondition::MaxGeneration(generations),
             crossover_operator_options: None,
             mutation_operator_options: None,
             threads: NumThreads::Off,
             export_history: None,
             resume_from_file: None,
-            seed: Some(10),
+            seed: Some(seed),
         };
         let mut algo = NSGA2::new(Arc::new(problem), args).unwrap();
         algo.run().unwrap();
-        let results = algo.get_results();
+        algo.get_results()
+    }
+
+    #[test_with_retries(10)]
+    /// Test problem 1 from Deb et al. (2002). Optional solution x in [0; 2]
+    fn test_sch_problem() {
+        let results = run(SCHProblem::create().unwrap(), 10, 1000, 10);
 
         // increase tolerance
         let bounds = -0.1..2.1;
@@ -783,21 +795,13 @@ mod test_problems {
     /// Test the ZTD1 problem from Deb et al. (2002) with 30 variables. Solution x1 in [0; 1] and
     /// x2 to x30 = 0. The exact solutions are tested using a strict and loose bounds.
     fn test_ztd1_problem() {
-        let number_of_individuals: usize = 30;
-        let problem = ZTD1Problem::create(number_of_individuals).unwrap();
-        let args = NSGA2Arg {
+        let number_of_individuals = 30;
+        let results = run(
+            ZTD1Problem::create(number_of_individuals).unwrap(),
             number_of_individuals,
-            stopping_condition: StoppingCondition::MaxGeneration(2500),
-            crossover_operator_options: None,
-            mutation_operator_options: None,
-            threads: NumThreads::Off,
-            export_history: None,
-            resume_from_file: None,
-            seed: Some(2),
-        };
-        let mut algo = NSGA2::new(Arc::new(problem), args).unwrap();
-        algo.run().unwrap();
-        let results = algo.get_results();
+            2500,
+            2,
+        );
 
         let x_bounds = 0.0 - BOUND_TOL..1.0 + BOUND_TOL;
         let invalid_x1 =
@@ -805,25 +809,13 @@ mod test_problems {
         if !invalid_x1.is_empty() {
             panic!("Some X1 variables are outside the bounds: {:?}", invalid_x1);
         }
-
-        let x_bounds = -BOUND_TOL..BOUND_TOL;
-        let x_other_bounds = -LOOSE_BOUND_TOL..LOOSE_BOUND_TOL;
-        for xi in 2..=number_of_individuals {
-            let var_values = results
-                .get_real_variables(format!("x{xi}").as_str())
-                .unwrap();
-            let (x_other_outside_bounds, breached_range, b_type) =
-                check_exact_value(&var_values, &x_bounds, &x_other_bounds, 5);
-            if !x_other_outside_bounds.is_empty() {
-                panic!(
-                    "Found {} X2 to X30 solutions ({:?}) outside the {} bounds {:?}",
-                    x_other_outside_bounds.len(),
-                    x_other_outside_bounds,
-                    b_type,
-                    breached_range
-                );
-            }
-        }
+        assert_optimal_variables(
+            &results.individuals,
+            2..=30,
+            0.0,
+            (BOUND_TOL, LOOSE_BOUND_TOL),
+            5,
+        );
     }
 
     #[test_with_retries(10)]
@@ -831,21 +823,12 @@ mod test_problems {
     /// x2 to x30 = 0. The exact solutions are tested using a strict and loose bounds.
     fn test_ztd2_problem() {
         let number_of_individuals: usize = 30;
-        let problem = ZTD2Problem::create(number_of_individuals).unwrap();
-        let args = NSGA2Arg {
+        let results = run(
+            ZTD2Problem::create(number_of_individuals).unwrap(),
             number_of_individuals,
-            stopping_condition: StoppingCondition::MaxGeneration(2500),
-            crossover_operator_options: None,
-            mutation_operator_options: None,
-            threads: NumThreads::Off,
-            export_history: None,
-            resume_from_file: None,
-            seed: Some(1),
-        };
-        let mut algo = NSGA2::new(Arc::new(problem), args).unwrap();
-        algo.run().unwrap();
-        let results = algo.get_results();
-
+            2500,
+            1,
+        );
         let x_bounds = 0.0 - BOUND_TOL..1.0 + BOUND_TOL;
         let invalid_x1 =
             check_value_in_range(&results.get_real_variables("x1").unwrap(), &x_bounds);
@@ -857,25 +840,13 @@ mod test_problems {
             );
         }
 
-        let x_bounds = -BOUND_TOL..BOUND_TOL;
-        let x_other_bounds = -LOOSE_BOUND_TOL..LOOSE_BOUND_TOL;
-        for xi in 2..=number_of_individuals {
-            let var_name = format!("x{xi}");
-            let var_values = results.get_real_variables(&var_name).unwrap();
-
-            let (x_other_outside_bounds, breached_range, b_type) =
-                check_exact_value(&var_values, &x_bounds, &x_other_bounds, 3);
-            if !x_other_outside_bounds.is_empty() {
-                panic!(
-                    "Found {} {} solutions ({:?}) outside the {} bounds {:?}",
-                    x_other_outside_bounds.len(),
-                    var_name,
-                    x_other_outside_bounds,
-                    b_type,
-                    breached_range
-                );
-            }
-        }
+        assert_optimal_variables(
+            &results.individuals,
+            2..=number_of_individuals,
+            0.0,
+            (BOUND_TOL, LOOSE_BOUND_TOL),
+            3,
+        );
     }
 
     #[test_with_retries(10)]
@@ -883,20 +854,12 @@ mod test_problems {
     /// x2 to x30 = 0. The exact solutions are tested using a strict and loose bounds.
     fn test_ztd3_problem() {
         let number_of_individuals: usize = 30;
-        let problem = ZTD3Problem::create(number_of_individuals).unwrap();
-        let args = NSGA2Arg {
+        let results = run(
+            ZTD3Problem::create(number_of_individuals).unwrap(),
             number_of_individuals,
-            stopping_condition: StoppingCondition::MaxGeneration(2500),
-            crossover_operator_options: None,
-            mutation_operator_options: None,
-            threads: NumThreads::Off,
-            export_history: None,
-            resume_from_file: None,
-            seed: Some(1),
-        };
-        let mut algo = NSGA2::new(Arc::new(problem), args).unwrap();
-        algo.run().unwrap();
-        let results = algo.get_results();
+            2500,
+            1,
+        );
 
         let x_bounds = 0.0 - BOUND_TOL..1.0 + BOUND_TOL;
         let invalid_x1 =
@@ -909,25 +872,13 @@ mod test_problems {
             );
         }
 
-        let x_bounds = -BOUND_TOL..BOUND_TOL;
-        let x_other_bounds = -LOOSE_BOUND_TOL..LOOSE_BOUND_TOL;
-        for xi in 2..=number_of_individuals {
-            let var_name = format!("x{xi}");
-            let var_values = results.get_real_variables(&var_name).unwrap();
-
-            let (x_other_outside_bounds, breached_range, b_type) =
-                check_exact_value(&var_values, &x_bounds, &x_other_bounds, 3);
-            if !x_other_outside_bounds.is_empty() {
-                panic!(
-                    "Found {} {} solutions ({:?}) outside the {} bounds {:?}",
-                    x_other_outside_bounds.len(),
-                    var_name,
-                    x_other_outside_bounds,
-                    b_type,
-                    breached_range
-                );
-            }
-        }
+        assert_optimal_variables(
+            &results.individuals,
+            2..=number_of_individuals,
+            0.0,
+            (BOUND_TOL, LOOSE_BOUND_TOL),
+            3,
+        );
     }
 
     #[test_with_retries(10)]
@@ -935,20 +886,12 @@ mod test_problems {
     /// x2 to x10 = 0. The exact solutions are tested using a strict and loose bounds.
     fn test_ztd4_problem() {
         let number_of_individuals: usize = 10;
-        let args = NSGA2Arg {
+        let results = run(
+            ZTD4Problem::create(number_of_individuals).unwrap(),
             number_of_individuals,
-            stopping_condition: StoppingCondition::MaxGeneration(3000),
-            crossover_operator_options: None,
-            mutation_operator_options: None,
-            threads: NumThreads::Off,
-            export_history: None,
-            resume_from_file: None,
-            seed: Some(1),
-        };
-        let problem = ZTD4Problem::create(number_of_individuals).unwrap();
-        let mut algo = NSGA2::new(Arc::new(problem), args.clone()).unwrap();
-        algo.run().unwrap();
-        let results = algo.get_results();
+            3000,
+            1,
+        );
 
         let x_bounds = 0.0 - BOUND_TOL..1.0 + BOUND_TOL;
         let invalid_x1 =
@@ -962,25 +905,13 @@ mod test_problems {
         }
 
         // relax strict bounds O(2). The final solution is still acceptable.
-        let x_bounds = -BOUND_TOL * 10.0..BOUND_TOL * 10.0;
-        let x_other_bounds = -LOOSE_BOUND_TOL..LOOSE_BOUND_TOL;
-        for xi in 2..=number_of_individuals {
-            let var_name = format!("x{xi}");
-            let var_values = results.get_real_variables(&var_name).unwrap();
-
-            let (x_other_outside_bounds, breached_range, b_type) =
-                check_exact_value(&var_values, &x_bounds, &x_other_bounds, 3);
-            if !x_other_outside_bounds.is_empty() {
-                panic!(
-                    "Found {} {} solutions ({:?}) outside the {} bounds {:?}",
-                    x_other_outside_bounds.len(),
-                    var_name,
-                    x_other_outside_bounds,
-                    b_type,
-                    breached_range
-                );
-            }
-        }
+        assert_optimal_variables(
+            &results.individuals,
+            2..=number_of_individuals,
+            0.0,
+            (BOUND_TOL * 10.0, LOOSE_BOUND_TOL),
+            3,
+        );
     }
 
     #[test_with_retries(10)]
@@ -988,20 +919,12 @@ mod test_problems {
     /// x2 to x10 = 0. The exact solutions are tested using a strict and loose bounds.
     fn test_ztd6_problem() {
         let number_of_individuals: usize = 10;
-        let problem = ZTD4Problem::create(number_of_individuals).unwrap();
-        let args = NSGA2Arg {
+        let results = run(
+            ZTD4Problem::create(number_of_individuals).unwrap(),
             number_of_individuals,
-            stopping_condition: StoppingCondition::MaxGeneration(1000),
-            crossover_operator_options: None,
-            mutation_operator_options: None,
-            threads: NumThreads::Off,
-            export_history: None,
-            resume_from_file: None,
-            seed: Some(1),
-        };
-        let mut algo = NSGA2::new(Arc::new(problem), args).unwrap();
-        algo.run().unwrap();
-        let results = algo.get_results();
+            1000,
+            1,
+        );
 
         let x_bounds = 0.0 - BOUND_TOL..1.0 + BOUND_TOL;
         let invalid_x1 =
@@ -1015,24 +938,12 @@ mod test_problems {
         }
 
         // relax strict bounds O(2). The final solution is still acceptable.
-        let x_bounds = -BOUND_TOL * 10.0..BOUND_TOL * 10.0;
-        let x_other_bounds = -LOOSE_BOUND_TOL..LOOSE_BOUND_TOL;
-        for xi in 2..=number_of_individuals {
-            let var_name = format!("x{xi}");
-            let var_values = results.get_real_variables(&var_name).unwrap();
-
-            let (x_other_outside_bounds, breached_range, b_type) =
-                check_exact_value(&var_values, &x_bounds, &x_other_bounds, 3);
-            if !x_other_outside_bounds.is_empty() {
-                panic!(
-                    "Found {} {} solutions ({:?}) outside the {} bounds {:?}",
-                    x_other_outside_bounds.len(),
-                    var_name,
-                    x_other_outside_bounds,
-                    b_type,
-                    breached_range
-                );
-            }
-        }
+        assert_optimal_variables(
+            &results.individuals,
+            2..=number_of_individuals,
+            0.0,
+            (BOUND_TOL * 10.0, LOOSE_BOUND_TOL),
+            3,
+        );
     }
 }

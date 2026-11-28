@@ -22,7 +22,7 @@ nsga_rs = { version = "1", features = ["python-module"] }
 With the `python` feature the following types become Python classes, which you register in your
 own `#[pymodule]`:
 
-- the algorithm arguments: `NSGA2Arg`, `NSGA3Arg`, `EpsNSGA2Arg`, plus `StoppingCondition`
+- the algorithm arguments: `NSGA2Arg`, `NSGA3Arg`, `EpsNSGA2Arg`, `RNSGA2Arg`, plus `StoppingCondition`
   (`max_generation`, `max_function_evaluations`, `max_duration_as_minutes`,
   `max_duration_as_hours`; a list of conditions is converted to `Any`), `NumThreads`,
   `ExportHistory`, `SimulatedBinaryCrossoverArgs`, `PolynomialMutationArgs`,
@@ -30,11 +30,11 @@ own `#[pymodule]`:
   `InterRunStoppingCondition`;
 - the problem types: `Problem`, `Objective`, `ObjectiveDirection`, `Constraint`,
   `RelationalOperator`, `Variable` and `VariableType`;
-- the readers of the exported JSON files, `NSGA2Data` and `NSGA3Data`, with the problem, the
+- the readers of the exported JSON files, `NSGA2Data`, `NSGA3Data` and `RNSGA2Data`, with the problem, the
   individuals, `generation`, `algorithm`, `exported_on`, `hyper_volume(reference_point)`,
   `estimate_reference_point(offset)` and the convergence data;
-- `PyAlgorithm` (named `Algorithm` in Python, with the `nsga2`, `nsga3` and `adaptive_nsga3`
-  variants), an enum to pass the chosen algorithm and its options from Python to your Rust code.
+- `PyAlgorithm` (named `Algorithm` in Python, with the `nsga2`, `nsga3`, `adaptive_nsga3` and
+  `r_nsga2` variants), an enum to pass the chosen algorithm and its options from Python to your Rust code.
 
 A typical package exposes these classes plus a function that receives the algorithm options from
 Python, builds your `Problem` in Rust and runs the algorithm:

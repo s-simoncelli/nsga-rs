@@ -6,6 +6,7 @@
 | [`NSGA3`](nsga3.md) | `NSGA3Arg` | many objectives (4+) |
 | [`AdaptiveNSGA3`](adaptive_nsga3.md) | `NSGA3Arg` | many objectives where some reference points do not intersect the front |
 | [`EpsNSGA2`](eps_nsga2.md) | `EpsNSGA2Arg` | a front with a chosen resolution, with an automatically sized population |
+| [`RNSGA2`](r_nsga2.md) | `RNSGA2Arg` | only the solutions close to one or more reference points |
 
 All algorithms implement the
 [`Algorithm`](https://docs.rs/nsga_rs/latest/nsga_rs/algorithms/trait.Algorithm.html) trait,

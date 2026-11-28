@@ -288,6 +288,23 @@ impl Problem {
         self.objectives.iter().map(|o| o.name()).collect()
     }
 
+    /// Get the sign for each objective (i.e. -1.0 if an objective is maximised, 1.0
+    /// otherwise).
+    ///
+    /// return `Result<Vec<f64>, OError>`
+    pub fn objective_signs(&self) -> Result<Vec<f64>, OError> {
+        self.objective_names()
+            .iter()
+            .map(|n| {
+                Ok(if self.is_objective_minimised(n)? {
+                    1.0
+                } else {
+                    -1.0
+                })
+            })
+            .collect()
+    }
+
     /// Get the name of the constraints set on the problem.
     ///
     /// return `Vec<String>`
