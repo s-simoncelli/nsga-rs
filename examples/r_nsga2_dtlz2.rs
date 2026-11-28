@@ -30,6 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Setup and run the R-NSGA2 algorithm. With 3 objectives, the problem has 3 + 9 - 1 = 11
     // variables, as in the paper.
+    // ANCHOR: args
     let args = RNSGA2Arg {
         number_of_individuals: 100,
         reference_points: reference_points.clone(),
@@ -48,6 +49,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let mut algo = RNSGA2::new(Arc::new(DTLZ2Problem::create(11, 3)?), args)?;
     algo.run()?;
+    // ANCHOR_END: args
 
     // Plot the solutions, the Pareto front (a unit sphere in the positive octant) and the
     // reference points

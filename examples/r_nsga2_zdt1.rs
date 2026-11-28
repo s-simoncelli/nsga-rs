@@ -33,6 +33,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let front_f1: Vec<f64> = (0..=100).map(|i| i as f64 / 100.0).collect();
     for epsilon in [0.0001, 0.001, 0.005, 0.01] {
         // Setup and run the R-NSGA2 algorithm
+        // ANCHOR: args
         let args = RNSGA2Arg {
             number_of_individuals: 100,
             // one coordinate per objective
@@ -55,6 +56,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         };
         let mut algo = RNSGA2::new(Arc::new(ZTD1Problem::create(30)?), args)?;
         algo.run()?;
+        // ANCHOR_END: args
 
         let individuals = algo.get_results().individuals;
         let f1: Vec<f64> = individuals
