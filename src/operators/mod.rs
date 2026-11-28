@@ -1,4 +1,6 @@
-pub use comparison::{BinaryComparisonOperator, CrowdedComparison, ParetoConstrainedDominance};
+pub use comparison::{
+    BinaryComparisonOperator, CrowdedComparison, ParetoConstrainedDominance, PreferenceComparison,
+};
 pub use crossover::{Crossover, SimulatedBinaryCrossover, SimulatedBinaryCrossoverArgs};
 pub use mutation::{Mutation, PolynomialMutation, PolynomialMutationArgs};
 pub use selector::{Selector, TournamentSelector};

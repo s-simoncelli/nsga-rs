@@ -1,7 +1,7 @@
 use std::cmp::Ordering;
 
 use crate::{
-    algorithms::CROWDING_DIST_KEY,
+    algorithms::{CROWDING_DIST_KEY, PREFERENCE_DIST_KEY},
     core::{Individual, OError},
     utils::{get_pareto_constrained_dominance, PreferredSolution, RANK_KEY},
 };
@@ -62,13 +62,13 @@ impl BinaryComparisonOperator for ParetoConstrainedDominance {
 ///
 ///    - $rank_i < rank_j$
 ///
-/// or when $rank_i =rank_j$
+/// or when $rank_i = rank_j$
 ///
 ///    - ${distance}_i > {distance}_j$
 ///
 /// where $rank_x$ is the rank from the fast non-dominated sort algorithm (see
 /// [`crate::utils::fast_non_dominated_sort()`]) and $distance_x$ is the crowding distance using
-/// neighboring solutions.
+/// neighbouring solutions.
 ///
 /// Implemented based on:
 /// > K. Deb, A. Pratap, S. Agarwal and T. Meyarivan, "A fast and elitist multi-objective genetic
@@ -148,6 +148,95 @@ impl BinaryComparisonOperator for CrowdedComparison {
             }
             Ordering::Greater => Ok(PreferredSolution::Second),
         }
+    }
+}
+
+/// The comparison operator from Deb and Sundar (2006) for the R-NSGA2 algorithm. A solution
+/// $S_i$ is preferred over $S_j$ if $rank_i < rank_j$ or, when $rank_i = rank_j$, if
+/// ${distance}_i < {distance}_j$, where ${distance}_x$ is the preference distance to the closest
+/// reference point (see [`crate::algorithms::RNSGA2`]).
+pub struct PreferenceComparison;
+
+impl BinaryComparisonOperator for PreferenceComparison {
+    /// Get the preference comparison relation between two solutions with rank and preference
+    /// distance data. This returns an error if the data does not exist on either solutions.
+    ///
+    /// # Arguments
+    ///
+    /// * `first_solution`: The first solution to compare.
+    /// * `second_solution`: The second solution to compare.
+    ///
+    /// returns: `Result<PreferredSolution, OError>`
+    fn compare(
+        first_solution: &Individual,
+        second_solution: &Individual,
+    ) -> Result<PreferredSolution, OError> {
+        let get = |i: &Individual, key: &str| {
+            i.get_data(key).map_err(|_| {
+                OError::ComparisonOperator(
+                    "PreferenceComparison".to_string(),
+                    format!("The data '{key}' does not exist on an individual"),
+                )
+            })
+        };
+        let rank1 = get(first_solution, RANK_KEY)?.as_integer()?;
+        let rank2 = get(second_solution, RANK_KEY)?.as_integer()?;
+        match rank1.cmp(&rank2) {
+            Ordering::Less => Ok(PreferredSolution::First),
+            Ordering::Greater => Ok(PreferredSolution::Second),
+            Ordering::Equal => {
+                let d1 = get(first_solution, PREFERENCE_DIST_KEY)?.as_real()?;
+                let d2 = get(second_solution, PREFERENCE_DIST_KEY)?.as_real()?;
+                if d1 < d2 {
+                    Ok(PreferredSolution::First)
+                } else {
+                    Ok(PreferredSolution::Second)
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod test_preference_comparison {
+    use crate::algorithms::PREFERENCE_DIST_KEY;
+    use crate::core::test_utils::individuals_from_obj_values_dummy;
+    use crate::core::{DataValue, ObjectiveDirection};
+    use crate::operators::{BinaryComparisonOperator, PreferenceComparison};
+    use crate::utils::{PreferredSolution, RANK_KEY};
+
+    #[test]
+    fn test_rank_then_distance() {
+        let mut ind = individuals_from_obj_values_dummy(
+            &[vec![0.0], vec![1.0]],
+            &[ObjectiveDirection::Minimise],
+            None,
+        );
+        ind[0].set_data(RANK_KEY, DataValue::Integer(1));
+        ind[1].set_data(RANK_KEY, DataValue::Integer(2));
+        ind[0].set_data(PREFERENCE_DIST_KEY, DataValue::Real(5.0));
+        ind[1].set_data(PREFERENCE_DIST_KEY, DataValue::Real(1.0));
+        // lower rank wins regardless of distance
+        assert_eq!(
+            PreferenceComparison::compare(&ind[0], &ind[1]).unwrap(),
+            PreferredSolution::First
+        );
+        // same rank: smaller distance wins
+        ind[1].set_data(RANK_KEY, DataValue::Integer(1));
+        assert_eq!(
+            PreferenceComparison::compare(&ind[0], &ind[1]).unwrap(),
+            PreferredSolution::Second
+        );
+    }
+
+    #[test]
+    fn test_missing_data() {
+        let ind = individuals_from_obj_values_dummy(
+            &[vec![0.0], vec![1.0]],
+            &[ObjectiveDirection::Minimise],
+            None,
+        );
+        assert!(PreferenceComparison::compare(&ind[0], &ind[1]).is_err());
     }
 }
 
