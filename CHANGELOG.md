@@ -1,3 +1,18 @@
+## [1.8.0] - 2026-11-28
+
+### 🚀 Features
+
+- Added PreferenceComparison with tests from Deb and Sundar (2006) for the R-NSGA2 algorithm
+- Added RNSGA2 algorithm from Kalyanmoy Deb and J. Sundar (2006)
+- Added RNSGA2 examples to reproduce Kalyanmoy Deb and J. Sundar (2006) figures
+
+### 📚 Documentation
+
+- Added book pages with examples for RNSGA2
+
+### ⚙️ Miscellaneous Tasks
+
+- Added assert_optimal_variables to test optimal variables in test problems and re-use NSGA2 test code
 ## [1.7.0] - 2026-11-21
 
 ### 🚀 Features
@@ -48,6 +63,7 @@
 - The 2nd objective function of the ZTD2Problem can now be called statically
 - The ZTD2 and ZTD2 tests now uses seed 1 as seed 2 requires more generations to converge
 - Changed seeds in DTLZ1 and DTLZ2 in NSGA3 so that test problems converge with less generations
+- *(release)* V1.7.0
 ## [1.6.0] - 2026-11-15
 
 ### 🚀 Features
