@@ -71,6 +71,8 @@ pub fn get_pareto_constrained_dominance(
     let values1 = values(first_solution, "first")?;
     let values2 = values(second_solution, "second")?;
 
+    // TODO: Jain and Deb (2013), Algorithm 1 last line, they select a random
+    // solution for NSGA3, here we prefer the non-dominated one.
     let mut relation = PreferredSolution::MutuallyPreferred;
     for (obj_sol1, obj_sol2) in values1.iter().zip(&values2) {
         if obj_sol1 < obj_sol2 {
