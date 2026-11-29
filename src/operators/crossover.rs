@@ -139,7 +139,7 @@ impl SimulatedBinaryCrossoverArgs {
 ///     let objectives = vec![Objective::new("obj1", ObjectiveDirection::Minimise)];
 ///     let variables = vec![VariableType::Real(BoundedNumber::new("var1", 0.0, 1000.0)?)];
 ///     let constraints = vec![Constraint::new("c1", RelationalOperator::EqualTo, 1.0)];
-///     
+///
 ///     // dummy evaluator function
 ///     #[derive(Debug)]
 ///     struct UserEvaluator;
@@ -280,6 +280,24 @@ impl SimulatedBinaryCrossover {
         Some((new_v1, new_v2))
     }
 
+    /// Truncation procedure for integers (Deep et al., 2009): a value with a fractional part
+    /// becomes its floor or ceiling with a probability of 0.5; a whole number is kept as is.
+    ///
+    /// # Arguments
+    ///
+    /// * `value`: The real value from the crossover.
+    /// * `rng`: The random number generator reference.
+    ///
+    /// returns: `i64`
+    fn truncate_integer(value: f64, rng: &mut dyn RngCore) -> i64 {
+        let floor = value.floor();
+        if value > floor && rng.random_range(0.0..=1.0) < 0.5 {
+            floor as i64 + 1
+        } else {
+            floor as i64
+        }
+    }
+
     /// Calculate the betaq coefficient.
     ///
     /// # Arguments
@@ -363,20 +381,8 @@ impl Crossover for SimulatedBinaryCrossover {
                     ) {
                         None => continue,
                         Some((new_v1, new_v2)) => {
-                            // truncation procedure for integers. Get the integer part then get same
-                            // or +1 with a probability threshold of 0.5 to add randomness.
-                            let mut new_v1 = new_v1.trunc() as i64;
-                            if rng.random_range(0.0..=1.0) < 0.5 {
-                                new_v1 += 1;
-                                // ensure the new integer is below the variable upper bound
-                                new_v1 = new_v1.min(y_upper);
-                            }
-                            let mut new_v2 = new_v2.trunc() as i64;
-                            if rng.random_range(0.0..=1.0) < 0.5 {
-                                new_v2 += 1;
-                                // ensure the new integer is below the variable upper bound
-                                new_v2 = new_v2.min(y_upper);
-                            }
+                            let new_v1 = Self::truncate_integer(new_v1, rng);
+                            let new_v2 = Self::truncate_integer(new_v2, rng);
 
                             // update the children
                             child1.update_variable(&var_name, VariableValue::Integer(new_v1))?;
@@ -423,6 +429,23 @@ mod test {
             variable_probability: -0.5,
         })
         .is_err());
+    }
+
+    #[test]
+    /// Check the integer truncation with negative, fractional and whole numbers.
+    fn test_sbx_truncate_integer() {
+        let mut rng = get_rng(Some(1));
+        for _ in 0..100 {
+            let v = SimulatedBinaryCrossover::truncate_integer(-2.3, &mut rng);
+            assert!(v == -3 || v == -2, "got {v}");
+            let v = SimulatedBinaryCrossover::truncate_integer(4.7, &mut rng);
+            assert!(v == 4 || v == 5, "got {v}");
+            assert_eq!(SimulatedBinaryCrossover::truncate_integer(5.0, &mut rng), 5);
+            assert_eq!(
+                SimulatedBinaryCrossover::truncate_integer(-10.0, &mut rng),
+                -10
+            );
+        }
     }
 
     #[test]
