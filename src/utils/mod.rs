@@ -14,6 +14,9 @@ use crate::core::OError;
 mod algebra;
 mod fast_non_dominated_sort;
 mod pareto_dominance;
+/// The shared theme for the gnuplot charts.
+#[cfg(feature = "plotting")]
+pub mod plot;
 mod reference_points;
 
 /// Define the sort type

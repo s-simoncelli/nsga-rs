@@ -2,8 +2,9 @@ use std::env;
 use std::error::Error;
 use std::path::PathBuf;
 
+use gnuplot::AxesCommon;
 use gnuplot::PlotOption::{Color, PointSymbol};
-use gnuplot::{AxesCommon, Figure};
+use nsga_rs::utils::plot::*;
 use nsga_rs::utils::{DasDarren1998, NumberOfPartitions, TwoLayerPartitions};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -42,20 +43,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
 
-    let mut fg = Figure::new();
+    let mut fg = themed_figure_3d();
     fg.axes3d()
         .points(
             &weights_by_objectives[0],
             &weights_by_objectives[1],
             &weights_by_objectives[2],
-            &[PointSymbol('O'), Color("black".into())],
+            &[PointSymbol('O'), Color(PRIMARY.into())],
         )
         .set_x_label("Objective 1", &[])
         .set_y_label("Objective 2", &[])
         .set_z_label("Objective 3", &[])
-        .set_x_grid(true)
-        .set_y_grid(true)
-        .set_z_grid(true)
         .set_x_range(gnuplot::AutoOption::Fix(0.0), gnuplot::AutoOption::Fix(1.0))
         .set_y_range(gnuplot::AutoOption::Fix(0.0), gnuplot::AutoOption::Fix(1.0))
         .set_z_range(gnuplot::AutoOption::Fix(0.0), gnuplot::AutoOption::Fix(1.0))
