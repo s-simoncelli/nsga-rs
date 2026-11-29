@@ -67,8 +67,13 @@ impl BinaryComparisonOperator for ParetoConstrainedDominance {
 ///    - ${distance}_i > {distance}_j$
 ///
 /// where $rank_x$ is the rank from the fast non-dominated sort algorithm (see
-/// [`crate::utils::fast_non_dominated_sort()`]) and $distance_x$ is the crowding distance using
-/// neighbouring solutions.
+/// [`crate::utils::fast_non_dominated_sort()`]) and $distance_x$ is the crowding distance
+/// using neighbouring solutions.
+///
+/// NOTE: constraint violations are not checked here. The rank must come from the
+/// constrained non-dominated sort ([`get_pareto_constrained_dominance`]), so a feasible
+/// solution always ranks above an infeasible one, and an infeasible solution with a lower
+/// constraint violation always ranks above one with a higher violation.
 ///
 /// Implemented based on:
 /// > K. Deb, A. Pratap, S. Agarwal and T. Meyarivan, "A fast and elitist multi-objective genetic
@@ -154,7 +159,9 @@ impl BinaryComparisonOperator for CrowdedComparison {
 /// The comparison operator from Deb and Sundar (2006) for the R-NSGA2 algorithm. A solution
 /// $S_i$ is preferred over $S_j$ if $rank_i < rank_j$ or, when $rank_i = rank_j$, if
 /// ${distance}_i < {distance}_j$, where ${distance}_x$ is the preference distance to the closest
-/// reference point (see [`crate::algorithms::RNSGA2`]).
+/// reference point (see [`crate::algorithms::RNSGA2`]). As in [`CrowdedComparison`], the
+/// constraint violation must be already part of the rank from the constrained non-dominated
+/// sort.
 pub struct PreferenceComparison;
 
 impl BinaryComparisonOperator for PreferenceComparison {
@@ -307,6 +314,68 @@ mod test_crowded_comparison {
         solution2.set_data(CROWDING_DIST_KEY, DataValue::Real(100.32));
         assert_eq!(
             CrowdedComparison::compare(&solution1, &solution2).unwrap(),
+            PreferredSolution::Second
+        );
+    }
+}
+
+#[cfg(test)]
+mod test_constrained_rank {
+    use std::sync::Arc;
+
+    use crate::algorithms::{CROWDING_DIST_KEY, PREFERENCE_DIST_KEY};
+    use crate::core::utils::dummy_evaluator;
+    use crate::core::{
+        BoundedNumber, Constraint, DataValue, Individual, Objective, ObjectiveDirection, Problem,
+        RelationalOperator, VariableType,
+    };
+    use crate::operators::{BinaryComparisonOperator, CrowdedComparison, PreferenceComparison};
+    use crate::utils::{fast_non_dominated_sort, PreferredSolution};
+
+    #[test]
+    /// With an all-infeasible population, the operators prefer the lower constraint violation
+    /// through the rank, even when its objective and distance are worse.
+    fn test_all_infeasible_prefers_lower_cv() {
+        let objectives = vec![Objective::new("obj1", ObjectiveDirection::Minimise)];
+        let variables = vec![VariableType::Real(
+            BoundedNumber::new("X1", 0.0, 2.0).unwrap(),
+        )];
+        let constraints = vec![Constraint::new("c1", RelationalOperator::EqualTo, 1.0)];
+        let problem = Arc::new(
+            Problem::new(objectives, variables, Some(constraints), dummy_evaluator()).unwrap(),
+        );
+
+        // (objective, constraint value) -> CV = 0.5, 2, 4 for the three individuals
+        let mut individuals: Vec<Individual> = [(15.0, 1.5), (5.0, 3.0), (1.0, 5.0)]
+            .iter()
+            .map(|(obj, c)| {
+                let mut i = Individual::new(problem.clone());
+                i.update_objective("obj1", *obj).unwrap();
+                i.update_constraint("c1", *c).unwrap();
+                i
+            })
+            .collect();
+        assert!(individuals.iter().all(|i| !i.is_feasible()));
+
+        fast_non_dominated_sort(&mut individuals, false, None).unwrap();
+        // the lower-CV individual has the worst distance for both operators
+        for (i, (crowding, preference)) in [(0.1, 9.0), (5.0, 1.0), (5.0, 1.0)].iter().enumerate() {
+            individuals[i].set_data(CROWDING_DIST_KEY, DataValue::Real(*crowding));
+            individuals[i].set_data(PREFERENCE_DIST_KEY, DataValue::Real(*preference));
+        }
+
+        for j in 1..3 {
+            assert_eq!(
+                CrowdedComparison::compare(&individuals[0], &individuals[j]).unwrap(),
+                PreferredSolution::First
+            );
+            assert_eq!(
+                PreferenceComparison::compare(&individuals[0], &individuals[j]).unwrap(),
+                PreferredSolution::First
+            );
+        }
+        assert_eq!(
+            CrowdedComparison::compare(&individuals[2], &individuals[1]).unwrap(),
             PreferredSolution::Second
         );
     }
