@@ -3,10 +3,10 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use nsga_rs::utils::plot::*;
 use gnuplot::PlotOption::{Caption, Color, LineWidth, PointSymbol};
 use gnuplot::{AutoOption, AxesCommon};
 use log::{info, LevelFilter};
+use nsga_rs::utils::plot::*;
 
 use nsga_rs::algorithms::{
     Algorithm, AlgorithmExport, EpsNSGA2, EpsNSGA2Arg, NumThreads, StoppingCondition,

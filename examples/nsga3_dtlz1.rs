@@ -3,10 +3,10 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use nsga_rs::utils::plot::*;
+use gnuplot::AxesCommon;
 use gnuplot::PlotOption::{Caption, Color, PointSize, PointSymbol};
-use gnuplot::{AxesCommon};
 use log::LevelFilter;
+use nsga_rs::utils::plot::*;
 
 use nsga_rs::algorithms::{
     Algorithm, AlgorithmExport, ExportVecGroupBy, NSGA3Arg, Nsga3NumberOfIndividuals, NumThreads,

@@ -4,8 +4,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use nsga_rs::utils::plot::*;
 use gnuplot::{AxesCommon, Caption, Color, PointSymbol};
+use nsga_rs::utils::plot::*;
 
 use nsga_rs::algorithms::{
     Algorithm, EpsNSGA2, EpsNSGA2Arg, ExportHistory, NSGA2Arg, NumThreads, StoppingCondition, NSGA2,

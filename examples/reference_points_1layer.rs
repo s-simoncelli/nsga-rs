@@ -2,9 +2,9 @@ use std::env;
 use std::error::Error;
 use std::path::PathBuf;
 
-use nsga_rs::utils::plot::*;
+use gnuplot::AxesCommon;
 use gnuplot::PlotOption::{Color, PointSymbol};
-use gnuplot::{AxesCommon};
+use nsga_rs::utils::plot::*;
 use nsga_rs::utils::{DasDarren1998, NumberOfPartitions};
 
 /// Generate and plot reference points using the Ds & Darren (1998) method.

@@ -115,8 +115,8 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
         destination: &PathBuf,
         fig_size: Option<[u32; 2]>,
     ) -> Result<(), OError> {
-        use gnuplot::AxesCommon;
         use crate::utils::plot::{themed_figure, ACCENT, PRIMARY, THEME, THEME_3D};
+        use gnuplot::AxesCommon;
         use gnuplot::PlotOption::{Caption, Color, PointSymbol};
 
         let fig_size = fig_size.unwrap_or([800, 500]);

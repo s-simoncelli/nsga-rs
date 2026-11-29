@@ -4,10 +4,10 @@ use std::f64::consts::FRAC_PI_2;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use nsga_rs::utils::plot::*;
 use gnuplot::PlotOption::{Caption, Color, PointSymbol};
 use gnuplot::{AutoOption, AxesCommon};
 use log::LevelFilter;
+use nsga_rs::utils::plot::*;
 
 use nsga_rs::algorithms::{Algorithm, NumThreads, RNSGA2Arg, StoppingCondition, RNSGA2};
 use nsga_rs::core::builtin_problems::DTLZ2Problem;
@@ -88,7 +88,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         f1,
         f2,
         f3,
-        &[Caption("Solutions"), PointSymbol('O'), Color(PRIMARY.into())],
+        &[
+            Caption("Solutions"),
+            PointSymbol('O'),
+            Color(PRIMARY.into()),
+        ],
     )
     .points(
         reference_points.iter().map(|p| p[0]),
