@@ -3,8 +3,9 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use nsga_rs::utils::plot::*;
 use gnuplot::PlotOption::{Caption, Color, PointSymbol};
-use gnuplot::{AutoOption, AxesCommon, Figure};
+use gnuplot::{AutoOption, AxesCommon};
 use log::LevelFilter;
 
 use nsga_rs::algorithms::{Algorithm, NumThreads, RNSGA2Arg, StoppingCondition, RNSGA2};
@@ -67,17 +68,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         .collect::<Result<_, _>>()?;
     let front_f1: Vec<f64> = (0..=100).map(|i| i as f64 / 100.0).collect();
 
-    let mut fg = Figure::new();
+    let mut fg = themed_figure();
     fg.axes2d()
         .lines(
             &front_f1,
             front_f1.iter().map(|f| 1.0 - f.sqrt()),
-            &[Caption("Pareto front"), Color("grey".into())],
+            &[Caption("Pareto front"), Color(MUTED.into())],
         )
         .points(
             f1,
             f2,
-            &[Caption("Solutions"), PointSymbol('O'), Color("blue".into())],
+            &[Caption("Solutions"), PointSymbol('O'), Color(PRIMARY.into())],
         )
         .points(
             reference_points.iter().map(|p| p[0]),
@@ -85,7 +86,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             &[
                 Caption("Reference points"),
                 PointSymbol('D'),
-                Color("red".into()),
+                Color(ACCENT.into()),
             ],
         )
         .set_x_label("f1", &[])

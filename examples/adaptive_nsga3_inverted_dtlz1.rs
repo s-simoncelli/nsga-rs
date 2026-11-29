@@ -3,8 +3,9 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use nsga_rs::utils::plot::*;
 use gnuplot::PlotOption::{Caption, Color, PointSize, PointSymbol};
-use gnuplot::{AxesCommon, Figure};
+use gnuplot::{AxesCommon};
 use log::LevelFilter;
 
 use nsga_rs::algorithms::{
@@ -87,7 +88,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // The plane is limited in the [0, 1] range.
     let export_data: AlgorithmExport = serialised_data.try_into()?;
     let obj_names = export_data.problem.objective_names();
-    let mut fg = Figure::new();
+    let mut fg = themed_figure_3d();
     let ax = fg.axes3d();
 
     // Plot reference points by objective - this are split between the original points
@@ -103,7 +104,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         &[
             PointSymbol('x'),
             PointSize(2.0),
-            Color("red".into()),
+            Color(ACCENT.into()),
             Caption("Original reference points"),
         ],
     );
@@ -114,7 +115,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         &[
             PointSymbol('x'),
             PointSize(2.0),
-            Color("blue".into()),
+            Color(PRIMARY.into()),
             Caption("New adaptive reference points"),
         ],
     );
@@ -130,7 +131,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         &[
             PointSymbol('O'),
             PointSize(0.5),
-            Color("black".into()),
+            Color(PRIMARY.into()),
             Caption("Normalised objectives"),
         ],
     );
@@ -138,9 +139,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     ax.set_x_label(&obj_names[0], &[])
         .set_y_label(&obj_names[1], &[])
         .set_z_label(&obj_names[2], &[])
-        .set_x_grid(true)
-        .set_y_grid(true)
-        .set_z_grid(true)
         .set_view(60.0, 110.0)
         .set_title(
             &format!(

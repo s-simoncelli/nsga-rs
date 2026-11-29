@@ -4,7 +4,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use gnuplot::{AxesCommon, Caption, Color, Figure, PointSymbol};
+use nsga_rs::utils::plot::*;
+use gnuplot::{AxesCommon, Caption, Color, PointSymbol};
 
 use nsga_rs::algorithms::{
     Algorithm, EpsNSGA2, EpsNSGA2Arg, ExportHistory, NSGA2Arg, NumThreads, StoppingCondition, NSGA2,
@@ -102,22 +103,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     // Plot both hyper-volume lines on the same chart
-    let mut fg = Figure::new();
+    let mut fg = themed_figure();
     fg.axes2d()
         .lines_points(
             nsga2_hv.duration_as_secs(),
             nsga2_hv.values(),
-            &[Caption("NSGA2"), Color("black".into())],
+            &[Caption("NSGA2"), Color(PRIMARY.into())],
         )
         .lines_points(
             eps_nsga2_hv.duration_as_secs(),
             eps_nsga2_hv.values(),
-            &[Caption("EpsNSGA2"), Color("red".into())],
+            &[Caption("EpsNSGA2"), Color(ACCENT.into())],
         )
-        .set_x_grid(true)
         .set_x_label("Time", &[])
         .set_x_time(true)
-        .set_y_grid(true)
         .set_y_label("Hyper volume", &[])
         .set_title("DTLZ1 (3 objectives) - Hyper-volume comparison", &[]);
     fg.save_to_png(
@@ -136,26 +135,23 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let [n1, n2, n3] = objectives(&nsga2_front)?;
     let [e1, e2, e3] = objectives(&eps_nsga2_front)?;
-    let mut fg = Figure::new();
+    let mut fg = themed_figure_3d();
     fg.axes3d()
         .points(
             n1,
             n2,
             n3,
-            &[Caption("NSGA2"), PointSymbol('O'), Color("black".into())],
+            &[Caption("NSGA2"), PointSymbol('O'), Color(PRIMARY.into())],
         )
         .points(
             e1,
             e2,
             e3,
-            &[Caption("EpsNSGA2"), PointSymbol('x'), Color("red".into())],
+            &[Caption("EpsNSGA2"), PointSymbol('x'), Color(ACCENT.into())],
         )
         .set_x_label("f1", &[])
         .set_y_label("f2", &[])
         .set_z_label("f3", &[])
-        .set_x_grid(true)
-        .set_y_grid(true)
-        .set_z_grid(true)
         .set_view(40.0, 110.0)
         .set_title(
             "DTLZ1 (3 objectives) - Pareto fronts at last generation",

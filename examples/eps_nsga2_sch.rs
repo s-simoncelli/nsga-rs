@@ -3,8 +3,9 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use nsga_rs::utils::plot::*;
 use gnuplot::PlotOption::{Caption, Color, LineWidth, PointSymbol};
-use gnuplot::{AutoOption, AxesCommon, Figure};
+use gnuplot::{AutoOption, AxesCommon};
 use log::{info, LevelFilter};
 
 use nsga_rs::algorithms::{
@@ -87,7 +88,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let f1: Vec<f64> = x.iter().map(|v| v.powi(2)).collect();
         let f2: Vec<f64> = x.iter().map(|v| (v - 2.0).powi(2)).collect();
 
-        let mut fg = Figure::new();
+        let mut fg = themed_figure();
         let ax = fg.axes2d();
 
         // theoretical curves
@@ -95,7 +96,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             &x,
             &f1,
             &[
-                Color("blue".into()),
+                Color(PRIMARY.into()),
                 Caption("Objective f_1"),
                 LineWidth(2.0),
             ],
@@ -104,7 +105,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             &x,
             f2,
             &[
-                Color("green".into()),
+                Color(SECONDARY.into()),
                 Caption("Objective f_2"),
                 LineWidth(2.0),
             ],
@@ -117,15 +118,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         ax.points(
             &var,
             calc_f1,
-            &[Color("red".into()), PointSymbol('O'), Caption("Solution")],
+            &[Color(ACCENT.into()), PointSymbol('O'), Caption("Solution")],
         );
-        ax.points(&var, calc_f2, &[Color("red".into()), PointSymbol('O')]);
+        ax.points(&var, calc_f2, &[Color(ACCENT.into()), PointSymbol('O')]);
 
         ax.set_x_label("x", &[])
             .set_y_label("Objective", &[])
-            .set_x_grid(true)
             .set_x_range(AutoOption::Fix(-3.0), AutoOption::Fix(5.0))
-            .set_y_grid(true)
             .set_y_range(AutoOption::Fix(0.0), AutoOption::Fix(20.0))
             .set_title("SCH problem solved with Eps-NSGA2", &[]);
         fg.save_to_png(

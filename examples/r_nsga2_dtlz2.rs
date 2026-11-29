@@ -4,8 +4,9 @@ use std::f64::consts::FRAC_PI_2;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use nsga_rs::utils::plot::*;
 use gnuplot::PlotOption::{Caption, Color, PointSymbol};
-use gnuplot::{AutoOption, AxesCommon, Figure};
+use gnuplot::{AutoOption, AxesCommon};
 use log::LevelFilter;
 
 use nsga_rs::algorithms::{Algorithm, NumThreads, RNSGA2Arg, StoppingCondition, RNSGA2};
@@ -62,9 +63,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let (f1, f2, f3) = (objective("f1")?, objective("f2")?, objective("f3")?);
 
-    let mut fg = Figure::new();
+    let mut fg = themed_figure_3d();
     // draw the base of the 3D plot at f3 = 0
-    fg.set_pre_commands("set xyplane at 0");
     let ax = fg.axes3d();
     let angles: Vec<f64> = (0..=50).map(|i| i as f64 / 50.0 * FRAC_PI_2).collect();
     for k in 0..=6 {
@@ -74,21 +74,21 @@ fn main() -> Result<(), Box<dyn Error>> {
             angles.iter().map(|a| fixed.sin() * a.cos()),
             angles.iter().map(|a| fixed.sin() * a.sin()),
             angles.iter().map(|_| fixed.cos()),
-            &[Color("grey".into())],
+            &[Color(MUTED.into())],
         );
         // meridian at azimuth `fixed`
         ax.lines(
             angles.iter().map(|a| a.sin() * fixed.cos()),
             angles.iter().map(|a| a.sin() * fixed.sin()),
             angles.iter().map(|a| a.cos()),
-            &[Color("grey".into())],
+            &[Color(MUTED.into())],
         );
     }
     ax.points(
         f1,
         f2,
         f3,
-        &[Caption("Solutions"), PointSymbol('O'), Color("blue".into())],
+        &[Caption("Solutions"), PointSymbol('O'), Color(PRIMARY.into())],
     )
     .points(
         reference_points.iter().map(|p| p[0]),
@@ -97,7 +97,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         &[
             Caption("Reference points"),
             PointSymbol('D'),
-            Color("red".into()),
+            Color(ACCENT.into()),
         ],
     )
     .set_x_label("f1", &[])
