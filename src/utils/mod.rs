@@ -118,6 +118,17 @@ pub fn argmin(vector: &[f64]) -> (usize, f64) {
     (min_index, min_value)
 }
 
+/// Calculate the mean of a vector of numbers.
+pub fn mean(s: &[f64]) -> f64 {
+    s.iter().sum::<f64>() / s.len() as f64
+}
+
+/// Calculate the standard deviation of a vector of numbers.
+pub fn std(s: &[f64]) -> f64 {
+    let m = mean(s);
+    (s.iter().map(|v| (v - m).powi(2)).sum::<f64>() / s.len() as f64).sqrt()
+}
+
 pub fn hasmap_eq_with_nans<K, S>(a: &HashMap<K, f64, S>, b: &HashMap<K, f64, S>) -> bool
 where
     K: Eq + Hash,
