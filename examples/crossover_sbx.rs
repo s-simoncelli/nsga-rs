@@ -5,12 +5,13 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use gnuplot::PlotOption::{Caption, Color, PointSize, PointSymbol};
-use gnuplot::{AutoOption, AxesCommon, Figure};
+use gnuplot::{AutoOption, AxesCommon};
 use nsga_rs::core::{
     BoundedNumber, EvaluationResult, Evaluator, Individual, Objective, ObjectiveDirection, Problem,
     VariableType, VariableValue,
 };
 use nsga_rs::operators::{Crossover, SimulatedBinaryCrossover, SimulatedBinaryCrossoverArgs};
+use nsga_rs::utils::plot::{themed_figure, ACCENT, PRIMARY};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -65,7 +66,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .join("examples")
         .join("results")
         .join("crossover_sbx.png");
-    let mut fg = Figure::new();
+    let mut fg = themed_figure();
     fg.axes2d()
         .points(
             &x1,
@@ -73,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             &[
                 Caption("Offspring"),
                 PointSymbol('.'),
-                Color("#4878d0".into()),
+                Color(PRIMARY.into()),
             ],
         )
         .points(
@@ -83,7 +84,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 Caption("Parents"),
                 PointSymbol('O'),
                 PointSize(2.0),
-                Color("#d62728".into()),
+                Color(ACCENT.into()),
             ],
         )
         .set_title("SBX (distribution index = 15)", &[])
