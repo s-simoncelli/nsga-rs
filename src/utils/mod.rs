@@ -1,6 +1,6 @@
 pub use algebra::{
-    dot_product, euclidean_distance, perpendicular_distance, solve_linear_system, vector_magnitude,
-    LinearSolverTolerance,
+    centroid, dot_product, euclidean_distance, orthogonal_component, orthonormal_basis,
+    perpendicular_distance, solve_linear_system, vector_magnitude, LinearSolverTolerance,
 };
 pub use fast_non_dominated_sort::{fast_non_dominated_sort, NonDominatedSortResults, RANK_KEY};
 pub use pareto_dominance::{get_pareto_constrained_dominance, PreferredSolution};

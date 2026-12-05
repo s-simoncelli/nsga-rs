@@ -1,4 +1,4 @@
-use nalgebra::{DMatrix, SVD};
+use nalgebra::{DMatrix, DVector, SVD};
 
 use crate::utils::all_close;
 
@@ -167,6 +167,42 @@ pub fn perpendicular_distance(line: &[f64], point: &[f64]) -> Result<f64, String
 
     // get vector length
     vector_magnitude(&distance_vector)
+}
+
+/// The mean vector of the points.
+pub fn centroid(points: &[DVector<f64>]) -> DVector<f64> {
+    let n: usize = points[0].len();
+    points.iter().fold(DVector::zeros(n), |acc, x| acc + x) / points.len() as f64
+}
+
+/// The component of `v` orthogonal to the subspace spanned by the orthonormal vectors `bases`.
+pub fn orthogonal_component(v: &DVector<f64>, bases: &[DVector<f64>]) -> DVector<f64> {
+    bases.iter().fold(v.clone(), |acc, e| {
+        let projection = acc.dot(e);
+        acc - e * projection
+    })
+}
+
+/// Build an orthonormal basis of the subspace spanned by `vectors` with the Gram–Schmidt
+/// procedure.
+///
+/// # Arguments
+///
+/// * `vectors`: The search directions.
+///
+/// returns: `Vec<DVector<f64>>`
+pub fn orthonormal_basis(vectors: &[DVector<f64>]) -> Vec<DVector<f64>> {
+    let mut basis: Vec<DVector<f64>> = Vec::with_capacity(vectors.len());
+    for v in vectors {
+        let e = orthogonal_component(v, &basis);
+        let norm = e.norm();
+        // the absolute tolerance drops rounding noise (the variables are scaled to [0, 1]); the
+        // relative one drops dependent vectors but keeps short independent ones
+        if norm > 1e-12 && norm > 1e-10 * v.norm() {
+            basis.push(e / norm);
+        }
+    }
+    basis
 }
 
 #[cfg(test)]
