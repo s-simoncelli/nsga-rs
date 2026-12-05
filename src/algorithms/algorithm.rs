@@ -115,11 +115,9 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
         destination: &PathBuf,
         fig_size: Option<[u32; 2]>,
     ) -> Result<(), OError> {
+        use crate::utils::plot::{themed_figure, ACCENT, PRIMARY, THEME, THEME_3D};
         use gnuplot::AxesCommon;
-        use gnuplot::{
-            Figure,
-            PlotOption::{Caption, Color, PointSymbol},
-        };
+        use gnuplot::PlotOption::{Caption, Color, PointSymbol};
 
         let fig_size = fig_size.unwrap_or([800, 500]);
         let title = format!(
@@ -130,8 +128,8 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
         );
         let obj_count = self.problem.number_of_objectives;
         let obj_names = self.problem.objective_names.clone();
-        let mut fg = Figure::new();
-        let point_style = [PointSymbol('O'), Color("black".into())];
+        let mut fg = themed_figure();
+        let point_style = [PointSymbol('O'), Color(PRIMARY.into())];
 
         if obj_count >= 2 && obj_count <= 3 {
             // the serialised values are in the user's sign (not negated for maximised objectives)
@@ -164,7 +162,7 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
             let ref_style = [
                 Caption("Reference points"),
                 PointSymbol('D'),
-                Color("red".into()),
+                Color(ACCENT.into()),
             ];
 
             if obj_count == 2 {
@@ -175,12 +173,11 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
                 ax.points(obj1, obj2, &point_style)
                     .set_x_label(obj1_name, &[])
                     .set_y_label(obj2_name, &[])
-                    .set_x_grid(true)
-                    .set_y_grid(true)
                     .set_title(&title, &[]);
             } else {
                 let obj3_name = &obj_names[2];
                 let obj3 = column(obj3_name)?;
+                fg.set_pre_commands(&format!("{THEME}{THEME_3D}"));
                 let ax = fg.axes3d();
                 if !ref_points.is_empty() {
                     ax.points(ref_coord(0), ref_coord(1), ref_coord(2), &ref_style);
@@ -189,9 +186,6 @@ impl<T: Serialize> AlgorithmSerialisedExport<T> {
                     .set_x_label(obj1_name, &[])
                     .set_y_label(obj2_name, &[])
                     .set_z_label(obj3_name, &[])
-                    .set_x_grid(true)
-                    .set_y_grid(true)
-                    .set_z_grid(true)
                     .set_view(40.0, 110.0)
                     .set_title(&title, &[]);
             }

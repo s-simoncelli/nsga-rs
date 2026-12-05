@@ -4,8 +4,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use gnuplot::PlotOption::{Caption, Color, PointSymbol};
-use gnuplot::{AutoOption, AxesCommon, Figure};
+use gnuplot::{AutoOption, AxesCommon};
 use log::LevelFilter;
+use nsga_rs::utils::plot::*;
 
 use nsga_rs::algorithms::{Algorithm, NumThreads, RNSGA2Arg, StoppingCondition, RNSGA2};
 use nsga_rs::core::builtin_problems::ZTD1Problem;
@@ -27,7 +28,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .join("results");
     let reference_points = vec![vec![0.2, 0.4], vec![0.8, 0.4]];
 
-    let mut fg = Figure::new();
+    let mut fg = themed_figure();
     fg.set_multiplot_layout(2, 2)
         .set_title("Effect of ε on ZDT1 (Deb and Sundar, 2006, Figure 2)");
     let front_f1: Vec<f64> = (0..=100).map(|i| i as f64 / 100.0).collect();
@@ -71,12 +72,16 @@ fn main() -> Result<(), Box<dyn Error>> {
             .lines(
                 &front_f1,
                 front_f1.iter().map(|f| 1.0 - f.sqrt()),
-                &[Caption("Pareto front"), Color("grey".into())],
+                &[Caption("Pareto front"), Color(MUTED.into())],
             )
             .points(
                 f1,
                 f2,
-                &[Caption("Solutions"), PointSymbol('O'), Color("blue".into())],
+                &[
+                    Caption("Solutions"),
+                    PointSymbol('O'),
+                    Color(PRIMARY.into()),
+                ],
             )
             .points(
                 reference_points.iter().map(|p| p[0]),
@@ -84,7 +89,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 &[
                     Caption("Reference points"),
                     PointSymbol('D'),
-                    Color("red".into()),
+                    Color(ACCENT.into()),
                 ],
             )
             .set_x_label("f1", &[])

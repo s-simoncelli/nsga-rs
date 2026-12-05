@@ -1,3 +1,12 @@
+## [1.9.0] - 2026-11-29
+
+### 🚀 Features
+
+- Improved the gnuplot theme for the Pareto front and hypervolume charts. All example figures were also re-geneated with the new colours
+
+### ⚙️ Miscellaneous Tasks
+
+- Fixed linting with cargo fmt
 ## [1.8.0] - 2026-11-28
 
 ### 🚀 Features
@@ -13,6 +22,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - Added assert_optimal_variables to test optimal variables in test problems and re-use NSGA2 test code
+- *(release)* V1.8.0
 ## [1.7.0] - 2026-11-21
 
 ### 🚀 Features

@@ -582,20 +582,19 @@ impl HyperVolume {
         reference_point: &[f64],
         destination: &PathBuf,
     ) -> Result<(), OError> {
-        use gnuplot::{AxesCommon, Figure, PlotOption::Color};
+        use crate::utils::plot::{themed_figure, PRIMARY};
+        use gnuplot::{AxesCommon, PlotOption::Color};
 
         let hv_data = HyperVolume::from_files(data, reference_point)?;
         let gen_1_data = data.get(0).expect("Cannot find 1st generation");
 
-        let mut fg = Figure::new();
+        let mut fg = themed_figure();
         fg.axes2d()
             .lines_points(
                 hv_data.generations(),
                 hv_data.values(),
-                &[Color("black".into())],
+                &[Color(PRIMARY.into())],
             )
-            .set_x_grid(true)
-            .set_y_grid(true)
             .set_x_label("Generation", &[])
             .set_y_label("Hyper volume", &[])
             .set_title(
