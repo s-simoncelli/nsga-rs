@@ -2,7 +2,7 @@ pub use comparison::{
     BinaryComparisonOperator, CrowdedComparison, ParetoConstrainedDominance, PreferenceComparison,
 };
 pub use crossover::{
-    Crossover, SimulatedBinaryCrossover, SimulatedBinaryCrossoverArgs,
+    Crossover, ParentCentricCrossover, SimulatedBinaryCrossover, SimulatedBinaryCrossoverArgs,
     UnimodalNormalDistributionCrossover,
 };
 pub use mutation::{Mutation, PolynomialMutation, PolynomialMutationArgs};

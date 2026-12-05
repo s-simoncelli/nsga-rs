@@ -389,7 +389,9 @@ impl Algorithm<RNSGA2Arg> for RNSGA2 {
             let parents =
                 self.selector_operator
                     .select(self.population.individuals(), 2, &mut self.rng)?;
-            let children = self.crossover_operator.generate_offsprings(&parents, &mut self.rng)?;
+            let children = self
+                .crossover_operator
+                .generate_offsprings(&parents, &mut self.rng)?;
             offsprings.push(
                 self.mutation_operator
                     .mutate_offspring(&children.child1, &mut self.rng)?,

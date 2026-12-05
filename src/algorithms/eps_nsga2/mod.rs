@@ -28,7 +28,7 @@ mod data;
 /// > Joshua B. Kollat and Patrick M. Reed. 2005. The value of online adaptive search:
 /// > a performance comparison of NSGAII, ε-NSGAII and εMOEA. In Proceedings of the Third
 /// > international conference on Evolutionary Multi-Criterion Optimization (EMO'05).
-/// > Springer-Verlag, Berlin, Heidelberg, 386–398. <https://doi.org/10.1007/978-3-540-31880-4_27?
+/// > Springer-Verlag, Berlin, Heidelberg, 386–398. <https://doi.org/10.1007/978-3-540-31880-4_27?>
 ///
 /// and:
 ///

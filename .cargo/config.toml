@@ -1,0 +1,4 @@
+# Load KaTeX in local `cargo doc` builds, as docs.rs does with `[package.metadata.docs.rs]`, so
+# that the `$...$` equations in the doc comments are rendered.
+[build]
+rustdocflags = ["--html-in-header", "src/katex-header.html"]

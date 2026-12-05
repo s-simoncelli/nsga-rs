@@ -403,7 +403,9 @@ impl Algorithm<NSGA3Arg> for NSGA3 {
                     .select(self.population.individuals(), 2, &mut self.rng)?;
 
             // generate the 2 children with crossover
-            let children = self.crossover_operator.generate_offsprings(&parents, &mut self.rng)?;
+            let children = self
+                .crossover_operator
+                .generate_offsprings(&parents, &mut self.rng)?;
 
             // mutate them
             offsprings.push(
